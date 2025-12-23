@@ -1,0 +1,265 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🎄 Christmas Exchange Gift 🎁</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(to bottom, #b30000, #ffcccc);
+    padding: 20px;
+    text-align: center;
+    color: #fff;
+  }
+
+
+  .card {
+    background: #ffffff;
+    color: #333;
+    max-width: 400px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+  }
+
+
+  h2 {
+    color: #b30000;
+    margin-bottom: 10px;
+  }
+
+
+  p {
+    font-size: 15px;
+  }
+
+
+  select, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+
+
+  select {
+    border: 2px solid #b30000;
+  }
+
+
+  button {
+    background: #0b6623;
+    color: white;
+    border: none;
+    font-weight: bold;
+  }
+
+
+  button:hover {
+    background: #145a32;
+  }
+
+
+  .result {
+    margin-top: 20px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #0b6623;
+  }
+
+
+  #guideText {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #b30000;
+    display: none;
+  }
+
+
+  .footer {
+    margin-top: 20px;
+    font-size: 13px;
+    color: #555;
+  }
+
+
+  /* Hide reset button */
+  .reset-btn {
+    display: none;
+  }
+</style>
+</head>
+
+
+<body>
+
+
+<div class="card">
+  <h2>🎄 Christmas Exchange Gift 🎁</h2>
+  <p>Pilia imong pangalan ug i-confirm bago mag-bunot</p>
+
+
+  <select id="nameSelect">
+    <option value="">-- Pili diri --</option>
+  </select>
+
+
+  <p id="guideText">Sigi, kung sure na ka sa imong pangalan, pislita ang BUNOT 🎁</p>
+
+
+  <button id="bunotBtn" onclick="bunot()" style="display:none;">🎁 BUNOT 🎁</button>
+  <button class="reset-btn" onclick="resetAll()">🔄 RESET BUNOT</button>
+
+
+  <div class="result" id="result"></div>
+
+
+  <div class="footer">🎅 Merry Christmas & Happy Giving 🎄</div>
+</div>
+
+
+<script>
+const names = [
+  "Rye","Roxette","Ryx","Luis","Bebei Mama",
+  "Rachelle","Rjelle","Raiza","Rynce","Pals",
+  "Athena","Adam","Ace","Mark","Maam Cora",
+  "Marc","Matt","Arnold","Keith","Marie ann",
+  "Yuyu","Andrew","Trax","yan2","inday",
+  "zaki","jonas"
+];
+
+
+let shuffled = [];
+let used = JSON.parse(localStorage.getItem("used")) || {};
+
+
+// Auto-reset if names list changed
+const savedNames = JSON.parse(localStorage.getItem("namesList")) || [];
+if (JSON.stringify(savedNames) !== JSON.stringify(names)) {
+  localStorage.clear();
+  shuffleOnce();
+  localStorage.setItem("shuffled", JSON.stringify(shuffled));
+  localStorage.setItem("namesList", JSON.stringify(names));
+} else if (!localStorage.getItem("shuffled")) {
+  shuffleOnce();
+  localStorage.setItem("shuffled", JSON.stringify(shuffled));
+  localStorage.setItem("namesList", JSON.stringify(names));
+} else {
+  shuffled = JSON.parse(localStorage.getItem("shuffled"));
+}
+
+
+// Shuffle function
+function shuffleOnce() {
+  shuffled = [...names];
+  do {
+    shuffled.sort(() => Math.random() - 0.5);
+  } while (shuffled.some((n, i) => n === names[i]));
+}
+
+
+// Populate dropdown
+const select = document.getElementById("nameSelect");
+const bunotBtn = document.getElementById("bunotBtn");
+const resultDiv = document.getElementById("result");
+const guideText = document.getElementById("guideText");
+
+
+function populateDropdown() {
+  select.innerHTML = '<option value="">-- Pili diri --</option>';
+  names.forEach(name => {
+    if (!used[name]) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.text = name;
+      select.add(option);
+    }
+  });
+  select.value = "";
+  bunotBtn.style.display = "none";
+  guideText.style.display = "none";
+  resultDiv.innerText = "";
+}
+
+
+populateDropdown();
+
+
+// Show BUNOT button only if name selected and confirmed twice
+select.addEventListener("change", () => {
+  if (select.value !== "") {
+    const firstConfirm = confirm("Sure ni nga ikaw ni " + select.value + "? Taghoy daw b!");
+    if (!firstConfirm) {
+      select.value = "";
+      bunotBtn.style.display = "none";
+      guideText.style.display = "none";
+      return;
+    }
+    const secondConfirm = confirm("Sure na gyd ha ikaw ni " + select.value + "? Largit nani!");
+    if (secondConfirm) {
+      bunotBtn.style.display = "block";
+      guideText.style.display = "block"; // show guide
+    } else {
+      select.value = "";
+      bunotBtn.style.display = "none";
+      guideText.style.display = "none";
+    }
+  } else {
+    bunotBtn.style.display = "none";
+    guideText.style.display = "none";
+  }
+});
+
+
+// Bunot function
+function bunot() {
+  const name = select.value;
+  if (!name) {
+    alert("Palihug pili sa imong pangalan 🎄");
+    return;
+  }
+
+
+  const index = names.indexOf(name);
+  const picked = shuffled[index];
+
+
+  resultDiv.innerText = "🎁 Imong nabunotan kay: " + picked;
+
+
+  // Mark this name as used
+  used[name] = true;
+  localStorage.setItem("used", JSON.stringify(used));
+
+
+  // Disable current selection only
+  select.options[select.selectedIndex].disabled = true;
+
+
+  // Hide result, button and guide after 30 seconds for shared phone
+  setTimeout(() => {
+    resultDiv.innerText = "";
+    bunotBtn.style.display = "none";
+    guideText.style.display = "none";
+    select.value = "";
+  }, 30000); // 30 seconds
+}
+
+
+// Reset function (hidden button, optional)
+function resetAll() {
+  if (confirm("Reset tanan bunot?")) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+</script>
+
+
+</body>
+</html>
